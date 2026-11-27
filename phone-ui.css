@@ -1,0 +1,10 @@
+@font-face{font-family:Archivo Black;src:url('archivo-black.ttf') format('truetype');font-display:swap}
+body{background:#e5d9c3;color:#29271f}
+main{width:min(100%,460px);background:#f3e6cc;padding:0 clamp(10px,3.5vw,20px) 12px}
+header{align-items:center;gap:.35em;border-bottom:2px solid #29271f;padding:8px 0}
+header strong{font:1.05rem 'Archivo Black',sans-serif;letter-spacing:-.075em}
+header i{font:bold italic 1.04rem Georgia,serif}
+header button,dialog button[autofocus],#phone-action{min-height:42px;border:1px solid #8c7861;border-radius:6px;background:#fff5e1;padding:0 .75em;font-weight:650}
+#face svg{height:auto;max-height:none;width:min(100%,max(320px,calc((100dvh - 100px) / 2)))}
+#status{text-align:center;padding:5px;color:#494638}
+#settings .swatch{min-height:42px}
