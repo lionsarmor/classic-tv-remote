@@ -2,6 +2,7 @@
 // The box publishes only its HTTPS address. Pairing and commands go straight to it.
 let boxEndpoint;
 async function discoverBox() {
+  if (/^[a-z0-9-]+\.trycloudflare\.com$/.test(location.hostname)) return location.origin;
   const url = 'https://raw.githubusercontent.com/lionsarmor/classic-tv-remote/box/receiver.json';
   const response = await fetch(url + '?t=' + Math.floor(Date.now()/30000), {cache:'no-store', signal:AbortSignal.timeout(8000)});
   if (!response.ok) throw Error('Box address unavailable');
