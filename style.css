@@ -34,3 +34,5 @@ legend {font-weight:750;margin-bottom:6px}
 #skin-swatches button::before {content:"";height:20px;display:block;margin-bottom:5px;background:url('art/materials.jpg') var(--swatch) / 300% 200%}
 .skin-0 {--swatch:left top}.skin-1 {--swatch:center top}.skin-2 {--swatch:right top}
 .skin-3 {--swatch:left bottom}.skin-4 {--swatch:center bottom}.skin-5 {--swatch:right bottom}
+
+#phone-result img {display:block;width:min(190px,100%);height:auto;margin:10px auto;image-rendering:pixelated}

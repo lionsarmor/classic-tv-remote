@@ -94,6 +94,12 @@ el('phone-action').onclick = async () => {
     const a = document.createElement('a');
     a.href = invite.url; a.textContent = 'Private pairing link'; a.target = '_blank'; a.rel = 'noreferrer';
     result.replaceChildren(document.createTextNode(invite.code + ' · '), a);
+    if (invite.qr) {
+      const qr = document.createElement('img');
+      qr.src = invite.qr;
+      qr.alt = 'Scan to prefill this box’s code on your phone';
+      result.append(qr);
+    }
   } catch {result.textContent = 'Couldn’t reach your box. Try again.';}
 };
 el('appearance').onclick = () => el('settings').showModal();
