@@ -7,7 +7,7 @@ let faceVersion = 0;
 const phone = typeof window.boxRequest === 'function';
 const remoteFetch = phone ? window.boxRequest : window.fetch.bind(window);
 if (phone && location.hash) history.replaceState(null, '', location.pathname);
-const stations = {'03': 'GAME', '04': 'VCR', '42': 'NEWS'};
+const stations = {'03': 'GAME', '04': 'VCR'};
 
 function paint() {
   const face = el('face');
@@ -23,7 +23,7 @@ function paint() {
   }
   face.style.setProperty('--digits',state?.digitColor || 'transparent');
   face.style.setProperty('--accent',state?.accent || '#9b967f');
-  face.querySelector('#station').textContent = state ? (state.standby ? 'STANDBY' : stations[state.channel] || '') : 'OFFLINE';
+  face.querySelector('#station').textContent = state ? (state.standby ? 'STANDBY' : state.source || stations[state.channel] || 'FS42') : 'OFFLINE';
   face.querySelector('#link').textContent = state ? '●  LINK' : '○  OFFLINE';
   el('theme').disabled = !state;
   if (state) el('theme').value = state.theme;
