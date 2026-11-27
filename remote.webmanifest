@@ -1,0 +1,11 @@
+{
+  "name": "RODDY Classic TV Remote",
+  "short_name": "RODDY Remote",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#201c18",
+  "theme_color": "#201c18",
+  "icons": [{"src": "remote-icon.png", "sizes": "192x192", "type": "image/png"}]
+}

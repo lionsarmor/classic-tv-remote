@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RODDY Classic TV · Remote</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="phone-ui.css">
-<main><header><strong>RODDY</strong> <i>Classic TV</i> <button id="appearance">Appearance ▾</button></header>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="remote.webmanifest"><link rel="apple-touch-icon" href="remote-icon.png"><title>RODDY Classic TV · Remote</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="phone-ui.css?v=2">
+<main><header><strong>RODDY</strong> <i>Classic TV</i> <button id="fullscreen" type="button">Fullscreen</button><button id="appearance">Appearance ▾</button></header>
 <div id="face" aria-label="TV remote"></div>
 <p role="status" id="status">Connecting to the Tang…</p></main>
 <dialog id="settings"><form method="dialog"><h1>Remote appearance</h1>
@@ -9,4 +9,4 @@
 <fieldset><legend>Remote finish</legend><div id="skin-swatches" class="swatches"></div><select aria-label="Remote finish" hidden id="skin"><option>Walnut &amp; Gold</option><option>Ash &amp; Silver</option><option>Black &amp; Gray</option><option>Retro White</option><option>Horror</option><option>Christmas</option></select></fieldset>
 <div id="phones"><button type="button" id="phone-action"></button><p id="phone-result" role="status"></p></div>
 <p>Change numeral ink under TV Setup → TV → Number Color.</p><button autofocus>Done</button></form></dialog>
-<script src="box.js"></script><script src="app.js"></script></html>
+<script src="box.js"></script><script src="app.js"></script><script src="fullscreen.js"></script></html>
