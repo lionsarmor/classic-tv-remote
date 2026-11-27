@@ -1,0 +1,116 @@
+'use strict';
+const el = id => document.getElementById(id);
+let state = null;
+let work = Promise.resolve();
+let pending = 0;
+let faceVersion = 0;
+const phone = typeof window.boxRequest === 'function';
+const remoteFetch = phone ? window.boxRequest : window.fetch.bind(window);
+if (phone && location.hash) history.replaceState(null, '', location.pathname);
+const stations = {'03': 'GAME', '04': 'VCR', '42': 'NEWS'};
+
+function paint() {
+  const face = el('face');
+  const digits = face.querySelector('#digits');
+  if (!digits) return;
+  const channel = state && !state.standby ? String(Number(state.channel)) : '';
+  digits.replaceChildren();
+  for (const [i, digit] of [...channel].entries()) {
+    const use = document.createElementNS('http://www.w3.org/2000/svg','use');
+    use.setAttribute('href','#n' + digit.charCodeAt(0));
+    use.setAttribute('transform',`translate(${283 - 2.9*(channel.length*9-1) + i*26.1} 106) scale(2.9)`);
+    digits.append(use);
+  }
+  face.style.setProperty('--digits',state?.digitColor || 'transparent');
+  face.style.setProperty('--accent',state?.accent || '#9b967f');
+  face.querySelector('#station').textContent = state ? (state.standby ? 'STANDBY' : stations[state.channel] || '') : 'OFFLINE';
+  face.querySelector('#link').textContent = state ? '●  LINK' : '○  OFFLINE';
+  el('theme').disabled = !state;
+  if (state) el('theme').value = state.theme;
+  for (const [index, button] of [...el('theme-swatches').children].entries()) {
+    button.disabled = !state;
+    button.setAttribute('aria-pressed',String(!!state && el('theme').selectedIndex === index));
+  }
+  for (const [index, button] of [...el('skin-swatches').children].entries()) {
+    button.setAttribute('aria-pressed',String(el('skin').selectedIndex === index));
+  }
+}
+
+async function refresh(action) {
+  try {
+    const options = action ? {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(action)} : {};
+    options.signal = AbortSignal.timeout(phone ? 9000 : 4000);
+    const reply = await remoteFetch(action ? '/control' : '/state', options);
+    if (phone && reply.status === 401) { localStorage.removeItem('roddy-box-session'); location.replace('./'); return; }
+    if (!reply.ok) throw Error('Tang unavailable');
+    state = await reply.json();
+    el('status').textContent = state.standby ? 'TV in standby' : 'Connected to the Tang';
+  } catch {
+    state = null;
+    el('status').textContent = 'Link lost · reconnecting…';
+  }
+  paint();
+}
+function enqueue(action) {
+  if (action && !state) return;
+  pending++;
+  work = work.then(() => refresh(action)).finally(() => pending--);
+}
+function press(key) { enqueue({key}); }
+
+async function loadFace() {
+  const version = ++faceVersion;
+  const index = el('skin').selectedIndex;
+  const response = await fetch('art/face-' + index + '.svg');
+  if (!response.ok) throw Error('Remote artwork unavailable');
+  const artwork = await response.text();
+  if (version !== faceVersion) return;
+  el('face').innerHTML = artwork;
+  paint();
+}
+el('face').onclick = event => {
+  const target = event.target.closest('[data-key]');
+  if (target) press(target.dataset.key);
+};
+const shortcuts = {ArrowUp:'up', ArrowDown:'down', ArrowLeft:'left', ArrowRight:'right',
+  Enter:'ok', Escape:'back', Backspace:'back', PageUp:'ch+', PageDown:'ch-', '+':'ch+', '-':'ch-',
+  m:'menu', i:'info', x:'mute', p:'power', '[':'vol-', ']':'vol+', ' ':'play', a:'pause', s:'stop', r:'rew', f:'ff'};
+document.addEventListener('keydown', event => {
+  if (el('settings').open || event.ctrlKey || event.altKey || event.metaKey || event.target.closest('button,select')) return;
+  const target = event.target.closest('[data-key]');
+  const key = target && ['Enter',' '].includes(event.key) ? target.dataset.key :
+    /^\d$/.test(event.key) ? event.key : shortcuts[event.key];
+  if (key) {event.preventDefault(); press(key);}
+});
+el('phone-action').textContent = phone ? 'Unlink this phone' : 'Get phone pairing link';
+el('phone-action').onclick = async () => {
+  const result = el('phone-result');
+  try {
+    const reply = await remoteFetch(phone ? '/unlink' : '/phone-link', {method:'POST',
+      headers:{'Content-Type':'application/json'}, body:'{}'});
+    if (!reply.ok) throw Error();
+    if (phone) {localStorage.removeItem('roddy-box-session'); location.replace('./'); return;}
+    const invite = await reply.json();
+    const a = document.createElement('a');
+    a.href = invite.url; a.textContent = 'Private pairing link'; a.target = '_blank'; a.rel = 'noreferrer';
+    result.replaceChildren(document.createTextNode(invite.code + ' · '), a);
+  } catch {result.textContent = 'Couldn’t reach your box. Try again.';}
+};
+el('appearance').onclick = () => el('settings').showModal();
+el('skin').selectedIndex = Math.min(5, Math.max(0, Number(localStorage.getItem('roddy-finish')) || 0));
+el('skin').onchange = () => {localStorage.setItem('roddy-finish',el('skin').selectedIndex); loadFace();};
+el('theme').onchange = () => enqueue({theme:el('theme').value});
+for (const id of ['theme','skin']) {
+  const selector = el(id);
+  [...selector.options].forEach((option,index) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = option.textContent;
+    button.className = 'swatch ' + id + '-' + index;
+    button.onclick = () => { selector.selectedIndex = index; selector.onchange(); };
+    el(id + '-swatches').append(button);
+  });
+}
+loadFace();
+enqueue();
+setInterval(() => {if (!pending && !document.hidden) enqueue();}, phone ? 2000 : 700);

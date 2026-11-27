@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RODDY Classic TV · Remote</title><link rel="stylesheet" href="style.css">
+<main><header><strong>RODDY Classic TV</strong> / Remote <button id="appearance">Appearance ▾</button></header>
+<div id="face" aria-label="TV remote"></div>
+<p role="status" id="status">Connecting to the Tang…</p></main>
+<dialog id="settings"><form method="dialog"><h1>Remote appearance</h1>
+<fieldset><legend>TV theme</legend><div id="theme-swatches" class="swatches"></div><select aria-label="TV theme" hidden id="theme"><option value="teal_classic">Teal Classic</option><option value="retro_yellow">Retro Yellow</option><option value="normal_green">Normal Green</option><option value="deep_purple">Deep Purple</option><option value="retro_white">Retro White</option><option value="horror_red">Horror Red</option><option value="christmas">Christmas</option></select></fieldset>
+<fieldset><legend>Remote finish</legend><div id="skin-swatches" class="swatches"></div><select aria-label="Remote finish" hidden id="skin"><option>Walnut &amp; Gold</option><option>Ash &amp; Silver</option><option>Black &amp; Gray</option><option>Retro White</option><option>Horror</option><option>Christmas</option></select></fieldset>
+<div id="phones"><button type="button" id="phone-action"></button><p id="phone-result" role="status"></p></div>
+<p>Change numeral ink under TV Setup → TV → Number Color.</p><button autofocus>Done</button></form></dialog>
+<script src="box.js"></script><script src="app.js"></script></html>

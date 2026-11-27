@@ -1,0 +1,36 @@
+* {box-sizing:border-box}
+body {margin:0;min-height:100vh;background:#202322;color:#302d28;font:14px system-ui,sans-serif}
+main {width:min(100%,365px);margin:auto;background:#d9d5cc;min-height:100vh;padding:8px}
+header {display:flex;align-items:baseline;gap:5px;border-bottom:1px solid #a6a195;padding:2px 2px 8px}
+header button {margin-left:auto}
+button,select {font:inherit;color:inherit}
+button {cursor:pointer}
+#face svg {width:100%;max-height:calc(100dvh - 76px);display:block;margin:6px auto 0}
+#face [data-key] {cursor:pointer;outline:none;touch-action:manipulation}
+#face [data-key]:focus-visible rect:first-child {stroke:white;stroke-width:3}
+#face [data-key]:active {filter:brightness(.74)}
+#status {font-size:12px;margin:3px 5px}
+dialog {border:1px solid #797567;background:#ede7d7;color:#313630;max-width:310px}
+dialog::backdrop {background:#161815a8}
+h1 {margin:0 0 16px;font-size:19px}
+label {display:grid;gap:4px;margin:12px 0;font-weight:600}
+select {padding:6px}
+dialog {width:min(96vw,440px);max-width:440px;background:#e6e1d5;border-radius:5px}
+dialog h1 {border-bottom:2px solid #536159;padding-bottom:8px}
+fieldset {border:0;padding:0;margin:14px 0}
+legend {font-weight:750;margin-bottom:6px}
+.swatches {display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.swatch {padding:6px 2px;border:1px solid transparent;border-radius:2px;font-size:12px;font-weight:650}
+.swatch[aria-pressed=true] {outline:2px solid #494b47;outline-offset:1px}
+#theme-swatches button {border-top:4px solid currentColor}
+.theme-0 {background:#091c34;color:#66e6d9}
+.theme-1 {background:#282016;color:#ffdb72}
+.theme-2 {background:#0a251c;color:#60fa6a}
+.theme-3 {background:#23133c;color:#c49aff}
+.theme-4 {background:#f8ecd0;color:#634936}
+#theme-swatches .theme-5 {background:#000;color:#fff;border-top-color:#ff4656}
+#theme-swatches .theme-6 {background:#9dcda6;color:#103820;border-top-color:#b82032}
+#skin-swatches button {background:#e6e1d5;color:#303730}
+#skin-swatches button::before {content:"";height:20px;display:block;margin-bottom:5px;background:url('art/materials.jpg') var(--swatch) / 300% 200%}
+.skin-0 {--swatch:left top}.skin-1 {--swatch:center top}.skin-2 {--swatch:right top}
+.skin-3 {--swatch:left bottom}.skin-4 {--swatch:center bottom}.skin-5 {--swatch:right bottom}
