@@ -76,7 +76,7 @@ const shortcuts = {ArrowUp:'up', ArrowDown:'down', ArrowLeft:'left', ArrowRight:
   Enter:'ok', Escape:'back', Backspace:'back', PageUp:'ch+', PageDown:'ch-', '+':'ch+', '-':'ch-',
   m:'menu', i:'info', x:'mute', p:'power', '[':'vol-', ']':'vol+', ' ':'play', a:'pause', s:'stop', r:'rew', f:'ff'};
 document.addEventListener('keydown', event => {
-  if (el('settings').open || event.ctrlKey || event.altKey || event.metaKey || event.target.closest('button,select')) return;
+  if (el('deck-panel').open || el('settings').open || event.ctrlKey || event.altKey || event.metaKey || event.target.closest('button,select')) return;
   const target = event.target.closest('[data-key]');
   const key = target && ['Enter',' '].includes(event.key) ? target.dataset.key :
     /^\d$/.test(event.key) ? event.key : shortcuts[event.key];
@@ -120,3 +120,45 @@ for (const id of ['theme','skin']) {
 loadFace();
 enqueue();
 setInterval(() => {if (!pending && !document.hidden) enqueue();}, phone ? 2000 : 700);
+
+const deckPanel=el('deck-panel'), deckStatus=el('deck-status');
+async function simRequest(route, options) {
+  const r=await remoteFetch('/simulation/'+route,options);
+  if (r.status===401) throw Error('Pair this remote with the box first');
+  if (!r.ok) {const body=await r.json().catch(()=>({}));throw Error(body.error || 'Simulation bench unavailable');}
+  return r.json();
+}
+async function updateDeck() {
+  const s=await simRequest('state');
+  el('deck-label').textContent=s.tape?'▣  '+s.tape:'No tape';
+  const a=s.active;
+  deckStatus.textContent='CH '+String(a.channel).padStart(2,'0')+' · '+a.title+(a.transport?' · '+a.transport+' · '+Math.floor(a.offset)+'s':'');
+}
+function deckCommand(body) {
+  return simRequest('control',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+    .then(updateDeck).catch(e=>{deckStatus.textContent=e.message;});
+}
+el('deck-open').onclick=()=>{deckPanel.showModal();updateDeck().catch(e=>{deckStatus.textContent=e.message;});};
+for(const k of ['play','pause','stop','rew','ff','eject']){
+  const b=document.createElement('button');b.type='button';b.textContent=k.toUpperCase();b.onclick=()=>deckCommand({transport:k});el('deck-keys').append(b);
+}
+el('deck-tune').onclick=()=>deckCommand({channel:Number(el('deck-channel').value)});
+el('deck-insert').onclick=async()=>{
+  const button=el('deck-insert');button.disabled=true;
+  try{
+    let media=el('deck-file').files[0], name=media?.name;
+    if(!media){
+      const url=new URL(el('deck-url').value);
+      if(url.protocol!=='https:')throw Error('Use a direct HTTPS video link');
+      deckStatus.textContent='Opening video…';
+      const reply=await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer'});
+      if(!reply.ok)throw Error('Video download failed');
+      media=await reply.blob();name=decodeURIComponent(url.pathname.split('/').pop())||'Tape';
+    }
+    if(media.size>80*1024*1024)throw Error('Choose a tape under 80 MiB');
+    deckStatus.textContent='Loading tape…';
+    await simRequest('insert?'+encodeURIComponent(name.slice(0,100)),{method:'POST',body:media});
+    await updateDeck();
+    el('deck-label').animate([{transform:'translateY(-10px)',opacity:.1},{transform:'none',opacity:1}],500);
+  }catch(e){deckStatus.textContent=e.message;}finally{button.disabled=false;}
+};

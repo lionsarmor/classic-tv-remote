@@ -36,3 +36,6 @@ legend {font-weight:750;margin-bottom:6px}
 .skin-3 {--swatch:left bottom}.skin-4 {--swatch:center bottom}.skin-5 {--swatch:right bottom}
 
 #phone-result img {display:block;width:min(190px,100%);height:auto;margin:10px auto;image-rendering:pixelated}
+
+#deck-panel{max-width:min(94vw,29rem);max-height:90vh;overflow:auto;color:#eee8d4;background:#242722;border:2px solid #a09a7c;border-radius:8px}
+#deck-panel input{max-width:100%;margin:.2rem 0}#deck-panel button{margin:.2rem}#deck-label{display:block;background:#151515;color:#d2e2ae;border:3px double #918975;padding:.6rem;font:700 1rem monospace}

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="remote.webmanifest"><link rel="apple-touch-icon" href="remote-icon.png"><title>RODDY Classic TV · Remote</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="phone-ui.css?v=2">
-<main><header><strong>RODDY</strong> <i>Classic TV</i> <button id="fullscreen" type="button">Fullscreen</button><button id="appearance">Appearance ▾</button></header>
+<main><header><strong>RODDY</strong> <i>Classic TV</i> <button id="deck-open">Tape deck</button><button id="fullscreen" type="button">Fullscreen</button><button id="appearance">Appearance ▾</button></header>
 <div id="face" aria-label="TV remote"></div>
 <p role="status" id="status">Connecting to the Tang…</p></main>
 <dialog id="settings"><form method="dialog"><h1>Remote appearance</h1>
@@ -9,4 +9,11 @@
 <fieldset><legend>Remote finish</legend><div id="skin-swatches" class="swatches"></div><select aria-label="Remote finish" hidden id="skin"><option>Walnut &amp; Gold</option><option>Ash &amp; Silver</option><option>Black &amp; Gray</option><option>Retro White</option><option>Horror</option><option>Christmas</option></select></fieldset>
 <div id="phones"><button type="button" id="phone-action"></button><p id="phone-result" role="status"></p></div>
 <p>Change numeral ink under TV Setup → TV → Number Color.</p><button autofocus>Done</button></form></dialog>
+<dialog id="deck-panel"><form method="dialog"><h1>RODDY Tape Deck</h1>
+<p>Controls the simulation screen on this box.</p>
+<fieldset><legend>Insert a cassette</legend><input id="deck-file" type="file" accept="video/mp4,video/webm" aria-label="Tape file">
+<input id="deck-url" type="url" placeholder="Direct video URL" aria-label="Direct video URL"><button type="button" id="deck-insert">Insert &amp; play on 04</button></fieldset>
+<output id="deck-label" aria-live="polite">No tape</output><fieldset id="deck-keys"><legend>Transport</legend></fieldset>
+<fieldset><legend>Simulator channel</legend><input id="deck-channel" type="number" min="1" max="60" value="4" aria-label="Channel"><button type="button" id="deck-tune">Tune</button></fieldset>
+<p id="deck-status" role="status"></p><button>Close</button></form></dialog>
 <script src="box.js"></script><script src="app.js"></script><script src="fullscreen.js"></script></html>
