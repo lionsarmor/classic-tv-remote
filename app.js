@@ -128,21 +128,33 @@ async function simRequest(route, options) {
   if (!r.ok) {const body=await r.json().catch(()=>({}));throw Error(body.error || 'Simulation bench unavailable');}
   return r.json();
 }
+let deckRequest = 0;
+function tapeTime(seconds) {
+  const n=Math.floor(seconds);
+  return [Math.floor(n/3600), Math.floor(n/60)%60, n%60].map(v=>String(v).padStart(2,'0')).join(':');
+}
 async function updateDeck() {
+  const request=++deckRequest;
   const s=await simRequest('state');
-  el('deck-label').textContent=s.tape?'▣  '+s.tape:'No tape';
+  if(request!==deckRequest)return;
+  el('deck-cassette').classList.toggle('empty', !s.tape);
+  el('deck-label').textContent=s.tape || 'No tape';
+  const mode={ff:'FAST FORWARD',rew:'REWIND'}[s.deck.mode] || s.deck.mode.toUpperCase();
+  el('deck-position').textContent=(s.tape ? mode+'  '+tapeTime(s.deck.position)+' / '+tapeTime(s.deck.duration)+' · ' : '')+'TV CH '+String(s.active.channel).padStart(2,'0');
+  for(const b of el('deck-keys').querySelectorAll('button'))b.disabled=!s.tape;
   if(!el('deck-effect').options.length){
     for(const effect of s.effects)el('deck-effect').add(new Option(effect.replaceAll('_',' '),effect));
   }
   el('deck-effect').value=s.lab;el('deck-game').checked=s.gameConnected;
-  const a=s.active;
-  deckStatus.textContent='CH '+String(a.channel).padStart(2,'0')+' · '+a.title+(a.transport?' · '+a.transport+' · '+Math.floor(a.offset)+'s':'');
+
 }
 function deckCommand(body) {
+  deckStatus.textContent='';
   return simRequest('control',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
     .then(updateDeck).catch(e=>{deckStatus.textContent=e.message;});
 }
-el('deck-open').onclick=()=>{deckPanel.showModal();updateDeck().catch(e=>{deckStatus.textContent=e.message;});};
+setInterval(()=>{if(deckPanel.open && !document.hidden)updateDeck().catch(e=>{deckStatus.textContent=e.message;});},1000);
+el('deck-open').onclick=()=>{deckStatus.textContent='';deckPanel.showModal();updateDeck().catch(e=>{deckStatus.textContent=e.message;});};
 for(const k of ['play','pause','stop','rew','ff','eject']){
   const b=document.createElement('button');b.type='button';b.textContent=k.toUpperCase();b.onclick=()=>deckCommand({transport:k});el('deck-keys').append(b);
 }
@@ -159,6 +171,8 @@ el('deck-insert').onclick=async()=>{
     deckStatus.textContent='Loading tape…';
     await simRequest('insert?'+encodeURIComponent(name.slice(0,100)),{method:'POST',body:media});
     await updateDeck();
-    el('deck-label').animate([{transform:'translateY(-10px)',opacity:.1},{transform:'none',opacity:1}],500);
+    deckStatus.textContent='Tape inserted';
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+      el('deck-cassette').animate([{transform:'translateY(-100%)'},{transform:'translateY(0)'}],450);
   }catch(e){deckStatus.textContent=e.message;}finally{button.disabled=false;}
 };
