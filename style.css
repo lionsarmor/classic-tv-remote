@@ -46,3 +46,9 @@ legend {font-weight:750;margin-bottom:6px}
 #deck-cassette.empty #deck-label{background:none;border:0;color:#b2ad9a;text-align:center}
 #deck-cassette.empty .tape-window{display:none}
 #deck-position{font:600 1rem monospace;color:#b7d895}
+#deck-panel{box-sizing:border-box;width:min(calc(100vw - 1.25rem),29rem);margin:auto}
+#deck-panel fieldset{min-width:0}
+#deck-panel button,#deck-panel select{color:#27271e;background:#e7dfc5;border:1px solid #a89d7b;border-radius:3px;min-height:2.25rem;padding:.2rem .55rem;font-weight:650}
+#deck-panel button:disabled{color:#666453;background:#c7c3b2;cursor:default}
+#deck-keys{display:grid;grid-template-columns:repeat(3,1fr);gap:.2rem}
+#deck-panel #deck-position{font-size:.9rem;font-variant-numeric:tabular-nums}

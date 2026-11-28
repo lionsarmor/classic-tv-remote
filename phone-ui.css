@@ -34,3 +34,4 @@ html.handset, .handset body {overflow:hidden;overscroll-behavior:none;background
 @media(orientation:landscape) {
   .handset #fullscreen {left:auto;right:max(6px,env(safe-area-inset-right));transform:none}
 }
+@media(max-width:460px){header{flex-wrap:wrap}header strong,header i{white-space:nowrap}}
