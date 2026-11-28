@@ -128,7 +128,7 @@ async function simRequest(route, options) {
   if (!r.ok) {const body=await r.json().catch(()=>({}));throw Error(body.error || 'Simulation bench unavailable');}
   return r.json();
 }
-let deckRequest = 0;
+let deckRequest = 0, lastDeckResponse = 0;
 function tapeTime(seconds) {
   const n=Math.floor(seconds);
   return [Math.floor(n/3600), Math.floor(n/60)%60, n%60].map(v=>String(v).padStart(2,'0')).join(':');
@@ -136,7 +136,8 @@ function tapeTime(seconds) {
 async function updateDeck() {
   const request=++deckRequest;
   const s=await simRequest('state');
-  if(request!==deckRequest)return;
+  if(request<lastDeckResponse)return;
+  lastDeckResponse=request;
   el('deck-cassette').classList.toggle('empty', !s.tape);
   el('deck-label').textContent=s.tape || 'No tape';
   const mode={ff:'FAST FORWARD',rew:'REWIND'}[s.deck.mode] || s.deck.mode.toUpperCase();

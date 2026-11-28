@@ -25,3 +25,4 @@ form.onsubmit = async event => {
   } catch {statusLine.textContent = 'Can’t reach the box. Try again in a moment.';}
   button.disabled = false;
 };
+form.querySelector('button').disabled = false;
