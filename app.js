@@ -131,6 +131,10 @@ async function simRequest(route, options) {
 async function updateDeck() {
   const s=await simRequest('state');
   el('deck-label').textContent=s.tape?'▣  '+s.tape:'No tape';
+  if(!el('deck-effect').options.length){
+    for(const effect of s.effects)el('deck-effect').add(new Option(effect.replaceAll('_',' '),effect));
+  }
+  el('deck-effect').value=s.lab;el('deck-game').checked=s.gameConnected;
   const a=s.active;
   deckStatus.textContent='CH '+String(a.channel).padStart(2,'0')+' · '+a.title+(a.transport?' · '+a.transport+' · '+Math.floor(a.offset)+'s':'');
 }
@@ -142,6 +146,10 @@ el('deck-open').onclick=()=>{deckPanel.showModal();updateDeck().catch(e=>{deckSt
 for(const k of ['play','pause','stop','rew','ff','eject']){
   const b=document.createElement('button');b.type='button';b.textContent=k.toUpperCase();b.onclick=()=>deckCommand({transport:k});el('deck-keys').append(b);
 }
+el('deck-trigger').onclick=()=>deckCommand({effect:el('deck-effect').value});
+el('deck-clean').onclick=()=>deckCommand({effect:'clean'});
+el('deck-restore').onclick=()=>deckCommand({effect:'normal'});
+el('deck-game').onchange=e=>deckCommand({gameConnected:e.target.checked});
 el('deck-tune').onclick=()=>deckCommand({channel:Number(el('deck-channel').value)});
 el('deck-url').oninput=()=>{el('deck-file').value='';};el('deck-file').onchange=()=>{el('deck-url').value='';};
 el('deck-insert').onclick=async()=>{

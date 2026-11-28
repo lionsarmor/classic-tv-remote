@@ -10,10 +10,11 @@
 <div id="phones"><button type="button" id="phone-action"></button><p id="phone-result" role="status"></p></div>
 <p>Change numeral ink under TV Setup → TV → Number Color.</p><button autofocus>Done</button></form></dialog>
 <dialog id="deck-panel"><form method="dialog"><h1>RODDY Tape Deck</h1>
-<p>Controls the simulation screen on this box.</p>
+<p>Load a cassette and watch it on channel 04.</p>
 <fieldset><legend>Insert a cassette</legend><input id="deck-file" type="file" accept="video/mp4,video/webm" aria-label="Tape file">
 <input id="deck-url" type="url" placeholder="Direct video URL" aria-label="Direct video URL"><button type="button" id="deck-insert">Insert &amp; play on 04</button></fieldset>
 <output id="deck-label" aria-live="polite">No tape</output><fieldset id="deck-keys"><legend>Transport</legend></fieldset>
 <fieldset><legend>Simulator channel</legend><input id="deck-channel" type="number" min="1" max="60" value="4" aria-label="Channel"><button type="button" id="deck-tune">Tune</button></fieldset>
+<details><summary>Bench controls</summary><fieldset><legend>Tang Effects Lab</legend><select id="deck-effect" aria-label="Preview effect"></select><button type="button" id="deck-trigger">Trigger</button><button type="button" id="deck-clean">Clean bypass</button><button type="button" id="deck-restore">Restore</button></fieldset><label><input type="checkbox" id="deck-game">Console connected on 03</label></details>
 <p id="deck-status" role="status"></p><button>Close</button></form></dialog>
 <script src="tape_media.js"></script><script src="box.js"></script><script src="app.js"></script><script src="fullscreen.js"></script></html>
