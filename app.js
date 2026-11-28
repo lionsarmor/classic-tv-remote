@@ -143,19 +143,11 @@ for(const k of ['play','pause','stop','rew','ff','eject']){
   const b=document.createElement('button');b.type='button';b.textContent=k.toUpperCase();b.onclick=()=>deckCommand({transport:k});el('deck-keys').append(b);
 }
 el('deck-tune').onclick=()=>deckCommand({channel:Number(el('deck-channel').value)});
+el('deck-url').oninput=()=>{el('deck-file').value='';};el('deck-file').onchange=()=>{el('deck-url').value='';};
 el('deck-insert').onclick=async()=>{
   const button=el('deck-insert');button.disabled=true;
   try{
-    let media=el('deck-file').files[0], name=media?.name;
-    if(!media){
-      const url=new URL(el('deck-url').value);
-      if(url.protocol!=='https:')throw Error('Use a direct HTTPS video link');
-      deckStatus.textContent='Opening video…';
-      const reply=await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer'});
-      if(!reply.ok)throw Error('Video download failed');
-      media=await reply.blob();name=decodeURIComponent(url.pathname.split('/').pop())||'Tape';
-    }
-    if(media.size>80*1024*1024)throw Error('Choose a tape under 80 MiB');
+    const {file:media,name}=await readTape(el('deck-file').files[0],el('deck-url').value);
     deckStatus.textContent='Loading tape…';
     await simRequest('insert?'+encodeURIComponent(name.slice(0,100)),{method:'POST',body:media});
     await updateDeck();
