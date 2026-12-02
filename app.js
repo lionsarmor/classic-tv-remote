@@ -4,6 +4,7 @@ let state = null;
 let work = Promise.resolve();
 let pending = 0;
 let faceVersion = 0;
+let firstDigit = '', digitTimer;
 const phone = typeof window.boxRequest === 'function';
 const remoteFetch = phone ? window.boxRequest : window.fetch.bind(window);
 if (phone && location.hash) history.replaceState(null, '', location.pathname);
@@ -13,7 +14,7 @@ function paint() {
   const face = el('face');
   const digits = face.querySelector('#digits');
   if (!digits) return;
-  const channel = state && !state.standby ? String(Number(state.channel)) : '';
+  const channel = state && !state.standby ? (firstDigit || String(Number(state.channel))) : '';
   digits.replaceChildren();
   for (const [i, digit] of [...channel].entries()) {
     const use = document.createElementNS('http://www.w3.org/2000/svg','use');
@@ -56,7 +57,30 @@ function enqueue(action) {
   pending++;
   work = work.then(() => refresh(action)).finally(() => pending--);
 }
-function press(key) { enqueue({key}); }
+function press(key) {
+  if (!phone) return enqueue({key});
+  // Judge digit spacing at the buttons. Two HTTPS round trips can exceed
+  // the Tang's 45-field entry window even when the taps are close together.
+  if (firstDigit) {
+    clearTimeout(digitTimer);
+    const first = firstDigit;
+    firstDigit = '';
+    paint();
+    if (/^[0-9]$/.test(key)) return enqueue({key:first+key});
+    if (key==='ok') return enqueue({key:'0'+first});
+  }
+  if (state && !state.standby && /^[0-6]$/.test(key)) {
+    firstDigit = key;
+    paint();
+    digitTimer = setTimeout(() => {
+      firstDigit = '';
+      enqueue({key:'0'+key});
+      paint();
+    }, 750);
+    return;
+  }
+  enqueue({key});
+}
 
 async function loadFace() {
   const version = ++faceVersion;
