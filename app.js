@@ -128,7 +128,7 @@ async function simRequest(route, options) {
   if (!r.ok) {const body=await r.json().catch(()=>({}));throw Error(body.error || 'Simulation bench unavailable');}
   return r.json();
 }
-let deckRequest = 0, lastDeckResponse = 0;
+let deckRequest = 0, lastDeckResponse = 0, lastDeckLab;
 function tapeTime(seconds) {
   const n=Math.floor(seconds);
   return [Math.floor(n/3600), Math.floor(n/60)%60, n%60].map(v=>String(v).padStart(2,'0')).join(':');
@@ -146,7 +146,9 @@ async function updateDeck() {
   if(!el('deck-effect').options.length){
     for(const effect of s.effects)el('deck-effect').add(new Option(effect.replaceAll('_',' '),effect));
   }
-  el('deck-effect').value=s.lab;el('deck-game').checked=s.gameConnected;
+  if(lastDeckLab!==s.lab)el('deck-effect').value=s.lab;
+  lastDeckLab=s.lab;
+  el('deck-game').checked=s.gameConnected;
 
 }
 function deckCommand(body) {
