@@ -1,14 +1,28 @@
 'use strict';
 // The box publishes only its HTTPS address. Pairing and commands go straight to it.
 let boxEndpoint;
+const boxOrigin = /^https:\/\/(?!api\.)[a-z0-9-]+\.trycloudflare\.com$/;
 async function discoverBox() {
-  if (/^[a-z0-9-]+\.trycloudflare\.com$/.test(location.hostname)) return location.origin;
-  const url = 'https://raw.githubusercontent.com/lionsarmor/classic-tv-remote/box/receiver.json';
-  const response = await fetch(url + '?t=' + Math.floor(Date.now()/30000), {cache:'no-store', signal:AbortSignal.timeout(8000)});
-  if (!response.ok) throw Error('Box address unavailable');
-  const {endpoint} = await response.json();
-  if (!/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(endpoint)) throw Error('Unknown box address');
-  return endpoint;
+  if (boxOrigin.test(location.origin)) return location.origin;
+  const stamp = Math.floor(Date.now()/30000);
+  // The raw branch can lag a successful tunnel rotation by several minutes.
+  // Read the branch head via the API first, retaining the raw path for rate limits.
+  const manifests = [
+    ['https://api.github.com/repos/lionsarmor/classic-tv-remote/contents/receiver.json?ref=box&t='+stamp,
+      'application/vnd.github.raw+json'],
+    ['https://raw.githubusercontent.com/lionsarmor/classic-tv-remote/box/receiver.json?t='+stamp,
+      'application/json']
+  ];
+  for (const [url, accept] of manifests) {
+    try {
+      const response = await fetch(url, {cache:'no-store', credentials:'omit',
+        headers:{Accept:accept}, signal:AbortSignal.timeout(5000)});
+      if (!response.ok) continue;
+      const {endpoint} = await response.json();
+      if (boxOrigin.test(endpoint)) return endpoint;
+    } catch { /* Try the other manifest source. */ }
+  }
+  throw Error('Box address unavailable');
 }
 window.boxRequest = async (path, options = {}) => {
   const token = localStorage.getItem('roddy-box-session');
